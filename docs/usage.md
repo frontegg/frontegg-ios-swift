@@ -31,6 +31,8 @@ Starting from SDK version 1.2.9, you can switch to `ASWebAuthenticationSession` 
 </plist>
 ```
 
+On iPad with iPadOS 27 or later, `login()` uses the embedded web view even when `embeddedMode` is `false`. In the `ASWebAuthenticationSession` sheet on those versions, taps land in the wrong place once the on-screen keyboard opens, so users can't type into the login form. `loginWithPopup` still opens the `ASWebAuthenticationSession` sheet.
+
 4. Use `loginWithPopup` in your app. The `loginWithPopup` method supports `ASWebAuthenticationSession` with the following parameters:
 
 | Parameter          | Description                                                                 |
