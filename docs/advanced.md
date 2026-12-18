@@ -512,7 +512,7 @@ This section documents all available configuration keys in `Frontegg.plist`.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `applicationId` | String | `nil` | Application ID for multi-app workspaces |
-| `embeddedMode` | Boolean | `true` | Use embedded webview (`true`) or system browser (`false`) for login. On iPad with iPadOS 27+, `login()` always uses the embedded webview |
+| `embeddedMode` | Boolean | `true` | Use embedded webview (`true`) or system browser (`false`) for login. On iPad with iPadOS 27+, the SDK always runs in embedded mode |
 | `loginWithSocialLogin` | Boolean | `true` | Enable social login (Google, GitHub, etc.) |
 | `handleLoginWithCustomSocialLoginProvider` | Boolean | `true` | Enable custom social login providers |
 | `handleLoginWithSocialProvider` | Boolean | `true` | Enable social provider login handlers |

@@ -162,6 +162,26 @@ final class EmbeddedLoginRootViewControllerTests: XCTestCase {
         XCTAssertEqual(firstCallerCompletions, 1)
     }
 
+    func testEmbeddedLoginPresentsFromTheSheetTheAppAlreadyShows() {
+        let root = PresentingRootViewController()
+        let appSheet = RecordingRootViewController()
+        root.stubPresented = appSheet
+        auth.testRootViewControllerOverride = root
+        var presentedFromSheet = false
+        appSheet.onPresent = { _ in presentedFromSheet = true }
+
+        auth.embeddedLogin(nil, loginHint: nil)
+
+        XCTAssertTrue(presentedFromSheet, "embedded login must be presented from the topmost presented screen")
+    }
+
+    func testEmbeddedLoginPresenterStopsAtAnEmbeddedLoginAlreadyOnScreen() {
+        let root = PresentingRootViewController()
+        root.stubPresented = UIHostingController(rootView: EmbeddedLoginModal(parentVC: nil))
+
+        XCTAssertIdentical(auth.embeddedLoginPresenter(from: root), root)
+    }
+
     func testLoginAsyncFromBackgroundTaskPresentsEmbeddedLoginOnMainThread() {
         PlistHelper.testConfigOverride = FronteggPlist(
             lateInit: true,

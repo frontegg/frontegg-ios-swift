@@ -12,7 +12,7 @@ final class HostedLoginSheetWorkaroundTests: XCTestCase {
         let embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(
             configuredEmbeddedMode: false,
             isPad: true,
-            isiOSAppOnMac: false,
+            isRunningOnMac: false,
             osMajorVersion: 27
         )
         XCTAssertTrue(embeddedMode)
@@ -22,7 +22,7 @@ final class HostedLoginSheetWorkaroundTests: XCTestCase {
         let embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(
             configuredEmbeddedMode: false,
             isPad: true,
-            isiOSAppOnMac: false,
+            isRunningOnMac: false,
             osMajorVersion: 28
         )
         XCTAssertTrue(embeddedMode)
@@ -32,7 +32,7 @@ final class HostedLoginSheetWorkaroundTests: XCTestCase {
         let embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(
             configuredEmbeddedMode: false,
             isPad: true,
-            isiOSAppOnMac: false,
+            isRunningOnMac: false,
             osMajorVersion: 26
         )
         XCTAssertFalse(embeddedMode)
@@ -42,17 +42,17 @@ final class HostedLoginSheetWorkaroundTests: XCTestCase {
         let embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(
             configuredEmbeddedMode: false,
             isPad: false,
-            isiOSAppOnMac: false,
+            isRunningOnMac: false,
             osMajorVersion: 27
         )
         XCTAssertFalse(embeddedMode)
     }
 
-    func test_hostedMode_iPadAppOnMac_keepsSystemSheet() {
+    func test_hostedMode_padAppRunningOnMac_keepsSystemSheet() {
         let embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(
             configuredEmbeddedMode: false,
             isPad: true,
-            isiOSAppOnMac: true,
+            isRunningOnMac: true,
             osMajorVersion: 27
         )
         XCTAssertFalse(embeddedMode)
@@ -62,7 +62,7 @@ final class HostedLoginSheetWorkaroundTests: XCTestCase {
         let embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(
             configuredEmbeddedMode: true,
             isPad: false,
-            isiOSAppOnMac: false,
+            isRunningOnMac: false,
             osMajorVersion: 26
         )
         XCTAssertTrue(embeddedMode)
