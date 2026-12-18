@@ -43,15 +43,16 @@ extension FronteggAuth {
                 self.loginCompletion = nil
                 _completion?(result)
             }
-            let loginModal = EmbeddedLoginModal(parentVC: rootVC)
+            let presenter = embeddedLoginPresenter(from: rootVC)
+            let loginModal = EmbeddedLoginModal(parentVC: presenter)
             let hostingController = UIHostingController(rootView: loginModal)
             hostingController.modalPresentationStyle = .fullScreen
 
-            if isEmbeddedLoginPresented(on: rootVC) {
-                rootVC.presentedViewController?.dismiss(animated: false)
+            if isEmbeddedLoginPresented(on: presenter) {
+                presenter.presentedViewController?.dismiss(animated: false)
             }
 
-            rootVC.present(hostingController, animated: false, completion: nil)
+            presenter.present(hostingController, animated: false, completion: nil)
             FronteggRuntime.testingLog("E2E embeddedLogin present called")
 
         } else {
@@ -81,6 +82,16 @@ extension FronteggAuth {
 
     func isEmbeddedLoginPresented(on controller: UIViewController) -> Bool {
         controller.presentedViewController is UIHostingController<EmbeddedLoginModal>
+    }
+
+    func embeddedLoginPresenter(from rootVC: UIViewController) -> UIViewController {
+        var presenter = rootVC
+        while let presented = presenter.presentedViewController,
+              !presented.isBeingDismissed,
+              !(presented is UIHostingController<EmbeddedLoginModal>) {
+            presenter = presented
+        }
+        return presenter
     }
 
     static func shouldEndLeftoverStepUp(flow: FronteggOAuthFlow, isEmbeddedLoginInProgress: Bool) -> Bool {
