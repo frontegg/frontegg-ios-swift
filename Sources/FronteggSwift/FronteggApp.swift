@@ -251,7 +251,10 @@ public class FronteggApp {
             fatalError(FronteggError.configError(.couldNotGetBundleID(Bundle.main.bundlePath)).localizedDescription)
         }
 
-        self.embeddedMode = config.embeddedMode
+        self.embeddedMode = HostedLoginSheetWorkaround.resolvedEmbeddedMode(configuredEmbeddedMode: config.embeddedMode)
+        if self.embeddedMode != config.embeddedMode {
+            logger.warning("embeddedMode is false, but login uses the embedded web view on iPadOS \(HostedLoginSheetWorkaround.firstAffectedPadOSMajorVersion)+: ASWebAuthenticationSession misplaces taps once the on-screen keyboard opens")
+        }
         self.credentialManager = CredentialManager(serviceKey: config.keychainService)
         self.bundleIdentifier = bundleIdentifier
         self.handleLoginWithSocialLogin = config.loginWithSocialLogin

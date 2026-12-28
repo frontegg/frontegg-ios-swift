@@ -16,6 +16,11 @@ private final class PresentingRootViewController: UIViewController {
     override var presentedViewController: UIViewController? { stubPresented }
 }
 
+private final class PresentedEmbeddedLoginController: UIHostingController<EmbeddedLoginModal> {
+    var stubPresenting: UIViewController?
+    override var presentingViewController: UIViewController? { stubPresenting }
+}
+
 private final class RecordingRootViewController: UIViewController {
     var onPresent: ((Bool) -> Void)?
     override func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)? = nil) {
@@ -160,6 +165,56 @@ final class EmbeddedLoginRootViewControllerTests: XCTestCase {
         auth.loginCompletion?(.failure(.authError(.operationCanceled)))
         XCTAssertEqual(retryCompletions, 1)
         XCTAssertEqual(firstCallerCompletions, 1)
+    }
+
+    func testEmbeddedLoginPresentsFromTheSheetTheAppAlreadyShows() {
+        let root = PresentingRootViewController()
+        let appSheet = RecordingRootViewController()
+        root.stubPresented = appSheet
+        auth.testRootViewControllerOverride = root
+        var presentedFromSheet = false
+        appSheet.onPresent = { _ in presentedFromSheet = true }
+
+        auth.embeddedLogin(nil, loginHint: nil)
+
+        XCTAssertTrue(presentedFromSheet, "embedded login must be presented from the topmost presented screen")
+    }
+
+    func testMagicLinkPresentsLoginFromTheSheetTheAppAlreadyShows() {
+        PlistHelper.testConfigOverride = FronteggPlist(
+            lateInit: true,
+            payload: .singleRegion(.init(baseUrl: "https://test.example.com", clientId: "test-client-id")),
+            keepUserLoggedInAfterReinstall: false
+        )
+        defer { PlistHelper.testConfigOverride = nil }
+
+        let root = PresentingRootViewController()
+        let appSheet = RecordingRootViewController()
+        root.stubPresented = appSheet
+        auth.testRootViewControllerOverride = root
+        var presentedFromSheet = false
+        appSheet.onPresent = { _ in presentedFromSheet = true }
+
+        let magicLink = URL(string: "https://test.example.com/oauth/account/login/magic-link?token=test-token")!
+        XCTAssertTrue(auth.handleOpenUrl(magicLink))
+
+        XCTAssertTrue(presentedFromSheet, "a magic link must open the login from the topmost presented screen")
+    }
+
+    func testEmbeddedLoginPresenterStopsAtAnEmbeddedLoginAlreadyOnScreen() {
+        let root = PresentingRootViewController()
+        root.stubPresented = UIHostingController(rootView: EmbeddedLoginModal(parentVC: nil))
+
+        XCTAssertIdentical(auth.embeddedLoginPresenter(from: root), root)
+    }
+
+    func testEmbeddedLoginPresenterStartingAtTheLoginOnScreenReturnsTheScreenThatPresentedIt() {
+        let appRoot = PresentingRootViewController()
+        let loginOnScreen = PresentedEmbeddedLoginController(rootView: EmbeddedLoginModal(parentVC: nil))
+        appRoot.stubPresented = loginOnScreen
+        loginOnScreen.stubPresenting = appRoot
+
+        XCTAssertIdentical(auth.embeddedLoginPresenter(from: loginOnScreen), appRoot)
     }
 
     func testLoginAsyncFromBackgroundTaskPresentsEmbeddedLoginOnMainThread() {
