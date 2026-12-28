@@ -175,6 +175,27 @@ final class EmbeddedLoginRootViewControllerTests: XCTestCase {
         XCTAssertTrue(presentedFromSheet, "embedded login must be presented from the topmost presented screen")
     }
 
+    func testMagicLinkPresentsLoginFromTheSheetTheAppAlreadyShows() {
+        PlistHelper.testConfigOverride = FronteggPlist(
+            lateInit: true,
+            payload: .singleRegion(.init(baseUrl: "https://test.example.com", clientId: "test-client-id")),
+            keepUserLoggedInAfterReinstall: false
+        )
+        defer { PlistHelper.testConfigOverride = nil }
+
+        let root = PresentingRootViewController()
+        let appSheet = RecordingRootViewController()
+        root.stubPresented = appSheet
+        auth.testRootViewControllerOverride = root
+        var presentedFromSheet = false
+        appSheet.onPresent = { _ in presentedFromSheet = true }
+
+        let magicLink = URL(string: "https://test.example.com/oauth/account/login/magic-link?token=test-token")!
+        XCTAssertTrue(auth.handleOpenUrl(magicLink))
+
+        XCTAssertTrue(presentedFromSheet, "a magic link must open the login from the topmost presented screen")
+    }
+
     func testEmbeddedLoginPresenterStopsAtAnEmbeddedLoginAlreadyOnScreen() {
         let root = PresentingRootViewController()
         root.stubPresented = UIHostingController(rootView: EmbeddedLoginModal(parentVC: nil))

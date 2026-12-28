@@ -418,14 +418,15 @@ extension FronteggAuth {
             stepUpAuthenticator.endActiveStepUp()
         }
 
-        let loginModal = EmbeddedLoginModal(parentVC: rootVC)
+        let presenter = embeddedLoginPresenter(from: rootVC)
+        let loginModal = EmbeddedLoginModal(parentVC: presenter)
         let hostingController = UIHostingController(rootView: loginModal)
         hostingController.modalPresentationStyle = .fullScreen
 
-        if isEmbeddedLoginPresented(on: rootVC) {
-            rootVC.presentedViewController?.dismiss(animated: false)
+        if isEmbeddedLoginPresented(on: presenter) {
+            presenter.presentedViewController?.dismiss(animated: false)
         }
-        rootVC.present(hostingController, animated: false, completion: nil)
+        presenter.present(hostingController, animated: false, completion: nil)
 
         return true
     }
