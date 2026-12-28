@@ -16,6 +16,11 @@ private final class PresentingRootViewController: UIViewController {
     override var presentedViewController: UIViewController? { stubPresented }
 }
 
+private final class PresentedEmbeddedLoginController: UIHostingController<EmbeddedLoginModal> {
+    var stubPresenting: UIViewController?
+    override var presentingViewController: UIViewController? { stubPresenting }
+}
+
 private final class RecordingRootViewController: UIViewController {
     var onPresent: ((Bool) -> Void)?
     override func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)? = nil) {
@@ -201,6 +206,15 @@ final class EmbeddedLoginRootViewControllerTests: XCTestCase {
         root.stubPresented = UIHostingController(rootView: EmbeddedLoginModal(parentVC: nil))
 
         XCTAssertIdentical(auth.embeddedLoginPresenter(from: root), root)
+    }
+
+    func testEmbeddedLoginPresenterStartingAtTheLoginOnScreenReturnsTheScreenThatPresentedIt() {
+        let appRoot = PresentingRootViewController()
+        let loginOnScreen = PresentedEmbeddedLoginController(rootView: EmbeddedLoginModal(parentVC: nil))
+        appRoot.stubPresented = loginOnScreen
+        loginOnScreen.stubPresenting = appRoot
+
+        XCTAssertIdentical(auth.embeddedLoginPresenter(from: loginOnScreen), appRoot)
     }
 
     func testLoginAsyncFromBackgroundTaskPresentsEmbeddedLoginOnMainThread() {

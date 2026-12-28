@@ -86,6 +86,9 @@ extension FronteggAuth {
 
     func embeddedLoginPresenter(from rootVC: UIViewController) -> UIViewController {
         var presenter = rootVC
+        if rootVC is UIHostingController<EmbeddedLoginModal>, let loginPresenter = rootVC.presentingViewController {
+            presenter = loginPresenter
+        }
         while let presented = presenter.presentedViewController,
               !presented.isBeingDismissed,
               !(presented is UIHostingController<EmbeddedLoginModal>) {
