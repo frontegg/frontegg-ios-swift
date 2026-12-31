@@ -1,6 +1,6 @@
 import Foundation
 
 enum SDKVersion {
-    static let value = "1.3.28"
+    static let value = "1.3.29"
 }
 

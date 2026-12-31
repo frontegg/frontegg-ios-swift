@@ -1,3 +1,5 @@
+## v1.3.29
+
 ## v1.3.28
 
 - Fixed: on iPads with iPadOS 27 or later, hosted login (`embeddedMode` set to `false`) couldn't be used once the on-screen keyboard opened. The `ASWebAuthenticationSession` sheet moved up for the keyboard, but taps and the caret stayed where they were, so users couldn't tap into the email field or press Continue. On those iPads the SDK now runs in embedded mode, so `login()` and MFA open the SDK's own full-screen web view, and the SDK logs a warning that it overrode `embeddedMode`. Login there no longer shares the user's Safari session, and a rejected token refresh first tries to recover the session from the login web view, as in other embedded-mode apps. iPhone, iPadOS 26 and earlier, and iPad or Mac Catalyst apps running on a Mac keep the system sheet, and `loginWithPopup` still opens it. (FR-29566 — [#351](https://github.com/frontegg/frontegg-ios-swift/pull/351))
