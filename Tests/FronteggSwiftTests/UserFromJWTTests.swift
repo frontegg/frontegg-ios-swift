@@ -11,27 +11,27 @@ final class UserFromJWTTests: XCTestCase {
 
     // MARK: - Test Data
 
-    /// Realistic JWT claims based on a real Frontegg access token.
+    /// Synthetic claims with the same shape as a Frontegg access token.
     private func makeValidClaims() -> [String: Any] {
         return [
-            "sub": "75c8b6ce-b640-40ab-b2cb-20f251d6c4d0",
-            "name": "David Antoon",
-            "email": "david+2@frontegg.com",
+            "sub": "11111111-1111-4111-8111-111111111111",
+            "name": "Test User",
+            "email": "test.user@example.com",
             "email_verified": true,
-            "metadata": ["name": "David Antoon", "jobTitle": "Mr"],
+            "metadata": ["name": "Test User", "jobTitle": "Mr"],
             "roles": ["Admin"],
             "permissions": ["fe.subscriptions.*", "fe.secure.*", "fe.connectivity.*"],
-            "tenantId": "9023b0ab-47f4-44a0-a683-34d7cfa6f989",
+            "tenantId": "22222222-2222-4222-8222-222222222222",
             "tenantIds": [
-                "4703713d-4d49-4ba2-99eb-6d8d68f1fc1f",
-                "9023b0ab-47f4-44a0-a683-34d7cfa6f989"
+                "33333333-3333-4333-8333-333333333333",
+                "22222222-2222-4222-8222-222222222222"
             ],
-            "profilePictureUrl": "https://cdn.frontegg.com/profile/pic.jpeg",
+            "profilePictureUrl": "https://example.com/profile/pic.jpeg",
             "externalId": NSNull(),
             "phoneNumber": NSNull(),
             "type": "userToken",
-            "aud": "b6adfe4c-d695-4c04-b95f-3ec9fd0c6cca",
-            "iss": "https://autheu.davidantoon.me",
+            "aud": "test-client-id",
+            "iss": "https://test.example.com",
             "iat": 1774459806,
             "exp": 1774459866
         ]
@@ -44,12 +44,12 @@ final class UserFromJWTTests: XCTestCase {
         let user = User.fromJWT(claims)
 
         XCTAssertNotNil(user)
-        XCTAssertEqual(user?.id, "75c8b6ce-b640-40ab-b2cb-20f251d6c4d0")
-        XCTAssertEqual(user?.name, "David Antoon")
-        XCTAssertEqual(user?.email, "david+2@frontegg.com")
-        XCTAssertEqual(user?.tenantId, "9023b0ab-47f4-44a0-a683-34d7cfa6f989")
+        XCTAssertEqual(user?.id, "11111111-1111-4111-8111-111111111111")
+        XCTAssertEqual(user?.name, "Test User")
+        XCTAssertEqual(user?.email, "test.user@example.com")
+        XCTAssertEqual(user?.tenantId, "22222222-2222-4222-8222-222222222222")
         XCTAssertEqual(user?.verified, true)
-        XCTAssertEqual(user?.profilePictureUrl, "https://cdn.frontegg.com/profile/pic.jpeg")
+        XCTAssertEqual(user?.profilePictureUrl, "https://example.com/profile/pic.jpeg")
     }
 
     func test_fromJWT_validPayload_buildsSyntheticTenants() {
@@ -58,9 +58,9 @@ final class UserFromJWTTests: XCTestCase {
 
         XCTAssertEqual(user.tenants.count, 2)
         XCTAssertEqual(user.tenantIds.count, 2)
-        XCTAssertEqual(user.activeTenant.id, "9023b0ab-47f4-44a0-a683-34d7cfa6f989")
-        XCTAssertEqual(user.tenants[0].id, "4703713d-4d49-4ba2-99eb-6d8d68f1fc1f")
-        XCTAssertEqual(user.tenants[1].id, "9023b0ab-47f4-44a0-a683-34d7cfa6f989")
+        XCTAssertEqual(user.activeTenant.id, "22222222-2222-4222-8222-222222222222")
+        XCTAssertEqual(user.tenants[0].id, "33333333-3333-4333-8333-333333333333")
+        XCTAssertEqual(user.tenants[1].id, "22222222-2222-4222-8222-222222222222")
     }
 
     func test_fromJWT_validPayload_buildsSyntheticRoles() {
@@ -97,7 +97,7 @@ final class UserFromJWTTests: XCTestCase {
 
         let user = User.fromJWT(claims)
         XCTAssertNotNil(user)
-        XCTAssertEqual(user?.name, "david+2@frontegg.com")
+        XCTAssertEqual(user?.name, "test.user@example.com")
     }
 
     func test_fromJWT_missingEmail_fallsBackToPreferredUsername() {
@@ -108,7 +108,7 @@ final class UserFromJWTTests: XCTestCase {
         let user = User.fromJWT(claims)
         XCTAssertNotNil(user)
         XCTAssertEqual(user?.email, "preferred@example.com")
-        XCTAssertEqual(user?.name, "David Antoon")
+        XCTAssertEqual(user?.name, "Test User")
     }
 
     func test_fromJWT_missingTenantId_fallsBackToTenantIds() {
@@ -117,7 +117,7 @@ final class UserFromJWTTests: XCTestCase {
 
         let user = User.fromJWT(claims)
         XCTAssertNotNil(user)
-        XCTAssertEqual(user?.tenantId, "4703713d-4d49-4ba2-99eb-6d8d68f1fc1f")
+        XCTAssertEqual(user?.tenantId, "33333333-3333-4333-8333-333333333333")
     }
 
     // MARK: - Optional Fields
@@ -147,7 +147,7 @@ final class UserFromJWTTests: XCTestCase {
         let user = User.fromJWT(claims)
         XCTAssertNotNil(user)
         XCTAssertEqual(user?.tenants.count, 1)
-        XCTAssertEqual(user?.tenants[0].id, "9023b0ab-47f4-44a0-a683-34d7cfa6f989")
+        XCTAssertEqual(user?.tenants[0].id, "22222222-2222-4222-8222-222222222222")
     }
 
     func test_fromJWT_noProfilePicture_defaultsToEmpty() {
@@ -197,28 +197,23 @@ final class UserFromJWTTests: XCTestCase {
         XCTAssertTrue(user?.metadata?.contains("\"jobTitle\":\"Mr\"") == true)
     }
 
-    // MARK: - Real JWT Decode Round-Trip
+    // MARK: - JWT Decode Round-Trip
 
-    func test_fromJWT_realJWTDecode_roundTrip() {
-        // Decode a real JWT token (from the user's sample)
-        let jwt = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImI2YWRmZTRjIn0.eyJzdWIiOiI3NWM4YjZjZS1iNjQwLTQwYWItYjJjYi0yMGYyNTFkNmM0ZDAiLCJuYW1lIjoiRGF2aWQgQW50b29uIiwiZW1haWwiOiJkYXZpZCsyQGZyb250ZWdnLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJtZXRhZGF0YSI6eyJuYW1lIjoiRGF2aWQgQW50b29uIiwiam9iVGl0bGUiOiJNciJ9LCJyb2xlcyI6WyJBZG1pbiJdLCJwZXJtaXNzaW9ucyI6WyJmZS5zdWJzY3JpcHRpb25zLioiLCJmZS5hY2NvdW50LXNldHRpbmdzLmRlbGV0ZS5hY2NvdW50IiwiZmUuc2VjdXJlLioiLCJmZS5hY2NvdW50LXNldHRpbmdzLndyaXRlLmN1c3RvbS1sb2dpbi1ib3giLCJmZS5jb25uZWN0aXZpdHkuKiIsImZlLmFjY291bnQtaGllcmFyY2h5LndyaXRlLnN1YkFjY291bnRBY2Nlc3MiLCJmZS5hY2NvdW50LWhpZXJhcmNoeS5yZWFkLnN1YkFjY291bnQiLCJmZS5hY2NvdW50LWhpZXJhcmNoeS5kZWxldGUuc3ViQWNjb3VudCIsImZlLmFjY291bnQtaGllcmFyY2h5LndyaXRlLnN1YkFjY291bnQiLCJmZS5hY2NvdW50LXNldHRpbmdzLnJlYWQuYXBwIl0sInRlbmFudElkIjoiOTAyM2IwYWItNDdmNC00NGEwLWE2ODMtMzRkN2NmYTZmOTg5IiwidGVuYW50SWRzIjpbIjQ3MDM3MTNkLTRkNDktNGJhMi05OWViLTZkOGQ2OGYxZmMxZiIsIjkwMjNiMGFiLTQ3ZjQtNDRhMC1hNjgzLTM0ZDdjZmE2Zjk4OSJdLCJwcm9maWxlUGljdHVyZVVybCI6Imh0dHBzOi8vY2RuLmZyb250ZWdnLmNvbS9wdWJsaWMtdmVuZG9yLWFzc2V0cy9iNmFkZmU0Yy1kNjk1LTRjMDQtYjk1Zi0zZWM5ZmQwYzZjY2EvcHJvZmlsZS83NWM4YjZjZS1iNjQwLTQwYWItYjJjYi0yMGYyNTFkNmM0ZDAtMTcyMzI0MDc0NTQ2OS5qcGVnP3Q9MTcyMzI0MDc0NTczNSIsImV4dGVybmFsSWQiOm51bGwsInBob25lTnVtYmVyIjpudWxsLCJzaWQiOiI3NTI3NDE5Zi05NTc3LTRmMDctOGEwMi02MTdkNDFiMTIwYmUiLCJ0eXBlIjoidXNlclRva2VuIiwiYXBwbGljYXRpb25JZCI6IjYwYjcxZDVkLTI1YTQtNGQwZS1iNjYwLWM1MDVhZGFkNjdjYiIsImF1ZCI6ImI2YWRmZTRjLWQ2OTUtNGMwNC1iOTVmLTNlYzlmZDBjNmNjYSIsImlzcyI6Imh0dHBzOi8vYXV0aGV1LmRhdmlkYW50b29uLm1lIiwiaWF0IjoxNzc0NDU5ODA2LCJleHAiOjE3NzQ0NTk4NjZ9.FaAqiMc6yiwWel0-hL9XcBltNJDnNqP2meBL0ORWU0F1iJwKEFsQmJC7Ikv8feDtbc90N-8byjdfLUxS79Ix4n0wsoT9vi0UWlsJM9bXDAL0UwKMhq0Re5E6E-cgnII1IJ4za52hnWvbw6b2HXfvfvWokW624t7F_5q8xpmxWRIqc4Rp3tEwSKzh5gRAqPrn0IRdPwViyKI7rzdqof74cusJO3R0_2ow2dUuN-CPA-HHnfZhfhMractZC-G1aEX5lukAw7h3oTg_qzBRFcWAH001pWw6x5VejB_5MkOXnG2nerz373RK4d9mgsyJh6fF9JCZUfU4Yzkm1qvQ7_navQ"
-
-        guard let claims = try? JWTHelper.decode(jwtToken: jwt) else {
-            XCTFail("Failed to decode JWT")
-            return
-        }
+    func test_fromJWT_decodedJWT_roundTrip() throws {
+        let jwt = try TestDataFactory.makeJWT(payloadDict: makeValidClaims())
+        let claims = try JWTHelper.decode(jwtToken: jwt)
 
         let user = User.fromJWT(claims)
-        XCTAssertNotNil(user, "User.fromJWT should succeed with real JWT claims")
-        XCTAssertEqual(user?.id, "75c8b6ce-b640-40ab-b2cb-20f251d6c4d0")
-        XCTAssertEqual(user?.name, "David Antoon")
-        XCTAssertEqual(user?.email, "david+2@frontegg.com")
-        XCTAssertEqual(user?.tenantId, "9023b0ab-47f4-44a0-a683-34d7cfa6f989")
+        XCTAssertNotNil(user, "User.fromJWT should succeed with decoded JWT claims")
+        XCTAssertEqual(user?.id, "11111111-1111-4111-8111-111111111111")
+        XCTAssertEqual(user?.name, "Test User")
+        XCTAssertEqual(user?.email, "test.user@example.com")
+        XCTAssertEqual(user?.tenantId, "22222222-2222-4222-8222-222222222222")
         XCTAssertEqual(user?.tenantIds.count, 2)
         XCTAssertEqual(user?.tenants.count, 2)
         XCTAssertEqual(user?.roles.count, 1)
         XCTAssertEqual(user?.roles.first?.key, "Admin")
-        XCTAssertEqual(user?.permissions.count, 10)
+        XCTAssertEqual(user?.permissions.count, 3)
         XCTAssertEqual(user?.verified, true)
     }
 }
